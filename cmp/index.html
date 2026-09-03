@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChopMyPic – Professional Private Image Resizer, Compressor & Universal Converter</title>
+
+  <!-- SEO & Social Meta -->
+  <meta name="description" content="Resize, compress, crop, and convert images 100% privately in your browser. Convert JPG, PNG, WebP, SVG, GIF, ICO, BMP. Images never leave your device.">
+  <meta property="og:title" content="ChopMyPic – Professional & Private Image Studio">
+  <meta property="og:description" content="100% local client-side image processing. Convert any image format to any format. No server uploads.">
+  <meta property="og:type" content="website">
+
+  <!-- Favicon (Inline SVG Data URL) -->
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root {
+      /* Dynamic Theme Design Tokens (Slate Dark Default) */
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --primary-soft: #f1f5f9;
+      --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --accent-soft: #e2e8f0;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --header-bg: #0f172a;
+      --header-text: #ffffff;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px -2px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 28px -4px rgba(0,0,0,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    html, body { overflow-x: hidden; width: 100%; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; }
+    
+    /* Header */
+    header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-md);
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      transition: background 0.3s;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--header-text); }
+    .logo-container { width: 38px; height: 38px; background: var(--accent); color: #ffffff; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); flex-shrink: 0; overflow: hidden; }
+    .logo-container img { width: 100%; height: 100%; object-fit: contain; }
+    .brand-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-subtitle { font-size: 0.72rem; opacity: 0.8; font-weight: 500; }
+    
+    nav { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    nav button { background: transparent; border: 1px solid transparent; color: rgba(255,255,255,0.85); font-weight: 600; cursor: pointer; padding: 0.5rem 0.85rem; border-radius: 8px; font-size: 0.88rem; transition: all 0.2s; white-space: nowrap; }
+    nav button:hover, nav button.active { color: #ffffff; background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
+
+    /* Full-Page Color Theme Customizer Bar */
+    .color-bar-container {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+    }
+    .color-swatches { display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap; width: 100%; max-width: 1040px; }
+    .color-swatch {
+      width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: transform 0.2s, border-color 0.2s; flex-shrink: 0;
+    }
+    .color-swatch:hover, .color-swatch.active { transform: scale(1.2); border-color: var(--text); }
+    
+    .custom-color-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.25rem;
+    }
+    .custom-color-picker {
+      appearance: none; -webkit-appearance: none; border: 2px solid var(--border);
+      width: 28px; height: 28px; border-radius: 6px; cursor: pointer; background: transparent; padding: 0;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .custom-color-picker:hover { transform: scale(1.1); border-color: var(--text); }
+
+    main { max-width: 1040px; margin: 1.5rem auto 3rem auto; padding: 0 1.25rem; flex: 1; width: 100%; }
+
+    /* Hero Intro Section */
+    .hero-intro {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 1.75rem;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-intro::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+    }
+    .hero-title {
+      font-size: 2.25rem; font-weight: 900; letter-spacing: -0.03em; color: var(--text);
+      margin-bottom: 0.75rem; line-height: 1.25;
+    }
+    .hero-subtitle {
+      font-size: 1.05rem; color: var(--text-muted); max-width: 680px; margin: 0 auto 1.5rem auto; font-weight: 400; line-height: 1.5;
+    }
+    .hero-features {
+      display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;
+      font-size: 0.88rem; font-weight: 600; color: var(--text);
+    }
+    .hero-feature-item { display: flex; align-items: center; gap: 0.4rem; background: var(--primary-soft); padding: 0.45rem 0.85rem; border-radius: 8px; border: 1px solid var(--border); }
+
+    /* Drop Zone */
+    .upload-box {
+      background: var(--surface); border: 2px dashed var(--border);
+      border-radius: var(--radius-lg); padding: 3.25rem 1.5rem; text-align: center;
+      cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm);
+    }
+    .upload-box:hover, .upload-box.drag-over {
+      border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--shadow-md); transform: translateY(-2px);
+    }
+    
+    /* Buttons */
+    .btn {
+      background: var(--accent); color: #ffffff; border: 1px solid var(--accent);
+      padding: 0.65rem 1.35rem; border-radius: 10px; font-weight: 600; cursor: pointer;
+      font-size: 0.92rem; display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: all 0.2s; box-shadow: var(--shadow-sm); white-space: nowrap; justify-content: center;
+    }
+    .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--primary-soft); border-color: var(--text-muted); transform: none; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; color: #991b1b; }
+
+    /* Studio Layout */
+    .studio-grid { display: grid; grid-template-columns: 1fr 360px; gap: 1.5rem; margin-top: 1.5rem; }
+
+    .card { background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.25rem; }
+    .card:last-child { margin-bottom: 0; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.65rem; color: var(--text); }
+
+    /* Preview Canvas Wrapper */
+    .preview-container { background: #020617; border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 360px; position: relative; padding: 1rem; border: 1px solid var(--border); }
+    .preview-canvas-wrap { max-width: 100%; max-height: 500px; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    canvas { max-width: 100%; max-height: 480px; object-fit: contain; display: block; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 1rem; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 0.38rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .input-wrap { display: flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.65rem; background: var(--surface); transition: border-color 0.2s; }
+    .input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .input-wrap input, .input-wrap select { border: none; outline: none; width: 100%; font-size: 0.9rem; background: transparent; color: var(--text); }
+    .input-suffix { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    
+    .aspect-lock { cursor: pointer; padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); text-align: center; font-size: 0.85rem; font-weight: 600; width: 100%; color: var(--text); transition: all 0.2s; display: block; }
+    .aspect-lock.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .quick-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .chip { background: var(--primary-soft); border: 1px solid var(--border); border-radius: 9999px; padding: 0.3rem 0.7rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--text); transition: all 0.2s; text-align: center; }
+    .chip:hover, .chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .slider { width: 100%; height: 6px; background: var(--border); border-radius: 3px; outline: none; accent-color: var(--accent); }
+
+    /* Batch List */
+    .batch-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.4rem; background: var(--surface); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+    .batch-item:last-child { margin-bottom: 0; }
+    .batch-item:hover, .batch-item.active-item { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+    .batch-info { display: flex; align-items: center; gap: 0.5rem; overflow: hidden; }
+    .batch-badge-count { background: var(--accent); color: #ffffff; border-radius: 9999px; padding: 0.15rem 0.65rem; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; }
+
+    /* Modal Views */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Cactus Jumps Dinosaur Game Modal */
+    .game-modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .game-modal-backdrop.active { display: flex; }
+    .game-modal-content {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .game-canvas-container {
+      background: var(--primary-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 1rem 0;
+      touch-action: none;
+      cursor: pointer;
+    }
+    #game-canvas { width: 100%; height: 210px; display: block; }
+
+    footer { background: var(--surface); color: var(--text-muted); border-top: 1px solid var(--border); text-align: center; padding: 1.5rem 1.25rem; font-size: 0.85rem; margin-top: 3rem; }
+    .error-toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--primary); color: #ffffff; border: 1px solid var(--border); padding: 0.75rem 1.25rem; border-radius: 10px; font-weight: 600; box-shadow: var(--shadow-lg); display: none; z-index: 100; font-size: 0.9rem; max-width: calc(100vw - 3rem); }
+
+    /* Breakpoint Responsiveness */
+    @media (max-width: 880px) {
+      .studio-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 0.75rem 1rem; justify-content: center; text-align: center; }
+      nav { justify-content: center; width: 100%; }
+      main { padding: 0 1rem; margin-top: 1rem; }
+      .hero-intro { padding: 1.5rem 1rem; margin-bottom: 1.25rem; }
+      .hero-title { font-size: 1.6rem; }
+      .hero-subtitle { font-size: 0.95rem; margin-bottom: 1rem; }
+      .upload-box { padding: 2.25rem 1rem; }
+      .preview-container { min-height: 280px; }
+      .card { padding: 1rem; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-feature-item { font-size: 0.8rem; padding: 0.35rem 0.65rem; }
+      .color-bar-container { padding: 0.5rem 0.75rem; }
+      .color-swatches { gap: 0.5rem; }
+      .color-swatch { width: 20px; height: 20px; }
+      .custom-color-picker { width: 24px; height: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header id="app-header">
+    <a href="#" class="brand" onclick="switchView('app')">
+      <!-- Logo Container - Add your custom logo img src below when ready -->
+      <div class="logo-container" id="brand-logo">
+        <img id="brand-logo-img" src="logo.svg" alt="ChopMyPic Logo" onerror="this.style.display='none'; document.getElementById('logo-fallback-text').style.display='block';">
+        <span id="logo-fallback-text" style="display: none; color: white;">C</span>
+      </div>
+      <div>
+        <div class="brand-title">ChopMyPic</div>
+        <div class="brand-subtitle">Fast. Simple. 100% Private.</div>
+      </div>
+    </a>
+    <nav>
+      <button id="nav-resize" class="active" onclick="switchView('app')">Studio</button>
+      <button id="nav-game" onclick="openGameModal()">🌵 Play Cactus Jump</button>
+      <button id="nav-privacy" onclick="switchView('privacy')">Privacy Specs</button>
+      <button id="nav-about" onclick="switchView('about')">About</button>
+    </nav>
+  </header>
+
+  <!-- Centered Color Customizer Swatches -->
+  <div class="color-bar-container">
+    <div class="color-swatches">
+      <div class="color-swatch active" style="background: #0f172a;" title="Slate Dark" onclick="setFullTheme('slate', this)"></div>
+      <div class="color-swatch" style="background: #2563eb;" title="Ocean Blue" onclick="setFullTheme('blue', this)"></div>
+      <div class="color-swatch" style="background: #059669;" title="Emerald Green" onclick="setFullTheme('emerald', this)"></div>
+      
+      <!-- Custom Color Square in Center -->
+      <div class="custom-color-wrap">
+        <input type="color" id="theme-color-picker" class="custom-color-picker" value="#0f172a" title="Custom Theme Color" oninput="applyCustomColorTheme(this.value)">
+      </div>
+
+      <div class="color-swatch" style="background: #7c3aed;" title="Royal Purple" onclick="setFullTheme('purple', this)"></div>
+      <div class="color-swatch" style="background: #dc2626;" title="Ruby Red" onclick="setFullTheme('red', this)"></div>
+      <div class="color-swatch" style="background: #ea580c;" title="Amber Orange" onclick="setFullTheme('amber', this)"></div>
+      <div class="color-swatch" style="background: #0891b2;" title="Cyber Teal" onclick="setFullTheme('teal', this)"></div>
+    </div>
+  </div>
+
+  <main>
+    <!-- Large Hero Intro Section -->
+    <div class="hero-intro">
+      <h1 class="hero-title">Resize, Crop & Convert Any Image Securely</h1>
+      <p class="hero-subtitle">
+        Convert anything to anything! Your photos never touch a server, cloud bucket, or remote API. Everything is processed instantly using client-side Web Canvas technology directly on your device.
+      </p>
+      <div class="hero-features">
+        <div class="hero-feature-item">⚡ Instant Local Processing</div>
+        <div class="hero-feature-item">🛡️ Zero Cloud Uploads</div>
+        <div class="hero-feature-item">📦 Batch Support (Max 10)</div>
+        <div class="hero-feature-item">🔄 Anything to Anything Converter</div>
+      </div>
+    </div>
+
+    <!-- MAIN APP VIEW -->
+    <section id="view-app" class="view-section active">
+      
+      <!-- Upload Box -->
+      <div id="upload-section" class="upload-box" onclick="document.getElementById('file-input').click()">
+        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="color: var(--accent); margin-bottom: 1rem;">
+          <path d="M12 16.5V3.75m0 0L7.5 8.25m4.5-4.5l4.5 4.5M3.75 15v3.75a2.25 2.25 0 002.25 2.25h12a2.25 2.25 0 002.25-2.25V15" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 style="font-size: 1.35rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text);">Drop Images Here to Get Started</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.5rem;">Select up to 10 images for single or batch processing</p>
+        <button class="btn" type="button" onclick="event.stopPropagation(); document.getElementById('file-input').click();">
+          Browse Images
+        </button>
+        <!-- Accepts Any Image Format -->
+        <input type="file" id="file-input" multiple accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif,image/bmp,image/x-icon,image/avif" style="display: none;" onchange="handleFileSelect(event)">
+        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 1.25rem;">Supports JPG, PNG, WebP, SVG, GIF, BMP, ICO, AVIF — Max 20MB per file</p>
+      </div>
+
+      <!-- Studio Section -->
+      <div id="studio-section" style="display: none;">
+        
+        <!-- Batch Header Controls -->
+        <div id="batch-header" class="card" style="padding: 1rem 1.25rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+              <span style="font-weight: 800; font-size: 0.95rem;">Batch Queue</span>
+              <span class="batch-badge-count" id="batch-count-label">0 / 10 Images</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;" id="btn-add-more" onclick="triggerAddMoreImages()">+ Add More</button>
+              <button class="btn" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;" onclick="processAllBatchImages()">Process All Batch Images</button>
+              <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.82rem;" onclick="startNewBatchSet()">Start New Set</button>
+            </div>
+          </div>
+          <div id="batch-list" style="margin-top: 0.85rem; max-height: 140px; overflow-y: auto;"></div>
+        </div>
+
+        <div class="studio-grid">
+          
+          <!-- Left Column: Canvas Preview & Quick Tools -->
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span id="preview-filename">image.jpg</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);" id="original-info">-</span>
+              </div>
+              <div class="preview-container">
+                <div class="preview-canvas-wrap">
+                  <canvas id="main-canvas"></canvas>
+                </div>
+              </div>
+
+              <!-- Quick Toolbar -->
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; justify-content: center;">
+                <button class="btn btn-secondary" onclick="rotateCanvas(-90)">↺ 90°</button>
+                <button class="btn btn-secondary" onclick="rotateCanvas(90)">↻ 90°</button>
+                <button class="btn btn-secondary" onclick="flipCanvas('h')">⇄ Flip H</button>
+                <button class="btn btn-secondary" onclick="flipCanvas('v')">⇅ Flip V</button>
+                <button class="btn btn-secondary" onclick="toggleCropMode()" id="btn-crop-toggle">Crop</button>
+                <button class="btn btn-danger" onclick="removeCurrentImage()" style="margin-left: auto;">Remove</button>
+              </div>
+
+              <!-- Crop Controls Toolbar -->
+              <div id="crop-controls" style="display: none; margin-top: 1rem; padding: 0.85rem; background: var(--primary-soft); border: 1px solid var(--border); border-radius: 10px;">
+                <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center;">
+                  <span>Adjust Interactive Crop Box</span>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">Drag box or corners</span>
+                </div>
+                <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; align-items: center;">
+                  <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-right: 0.25rem;">Ratio:</span>
+                  <button type="button" class="chip active" id="crop-ratio-free" onclick="setCropAspectRatio('free')">Free</button>
+                  <button type="button" class="chip" id="crop-ratio-1-1" onclick="setCropAspectRatio(1)">1:1 Square</button>
+                  <button type="button" class="chip" id="crop-ratio-4-3" onclick="setCropAspectRatio(4/3)">4:3</button>
+                  <button type="button" class="chip" id="crop-ratio-16-9" onclick="setCropAspectRatio(16/9)">16:9</button>
+                  <button type="button" class="chip" id="crop-ratio-9-16" onclick="setCropAspectRatio(9/16)">9:16 Story</button>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                  <button type="button" class="btn" style="padding: 0.45rem 0.9rem; font-size: 0.85rem; flex: 1; justify-content: center;" onclick="applyCrop()">Apply Crop</button>
+                  <button type="button" class="btn btn-secondary" style="padding: 0.45rem 0.9rem; font-size: 0.85rem;" onclick="cancelCrop()">Cancel</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Download & Compression Stats -->
+            <div class="card" id="result-card" style="display: none; background: var(--accent-soft); border-color: var(--accent);">
+              <div class="card-title" style="color: var(--accent);">Image Ready for Download</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.88rem; margin-bottom: 1rem;">
+                <div>
+                  <div style="color: var(--text-muted); font-weight: bold;">Original</div>
+                  <div id="stat-orig-dim">-</div>
+                  <div id="stat-orig-size">-</div>
+                </div>
+                <div>
+                  <div style="color: var(--text); font-weight: bold;">Processed</div>
+                  <div id="stat-new-dim">-</div>
+                  <div id="stat-new-size">-</div>
+                </div>
+              </div>
+              <div style="font-weight: 700; color: var(--accent); margin-bottom: 1rem;" id="stat-savings"></div>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <button class="btn" id="btn-download" style="flex: 1; justify-content: center;" onclick="downloadProcessedImage()">Download Image</button>
+                <button class="btn btn-secondary" id="btn-download-all" onclick="downloadAllProcessedBatch()">Download All Batch</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Settings Panel -->
+          <div>
+            <!-- Dimensions -->
+            <div class="card">
+              <div class="card-title">Dimensions & Scale</div>
+              
+              <div class="form-group">
+                <label>Resize Mode</label>
+                <div class="input-wrap">
+                  <select id="resize-mode" onchange="handleModeChange()">
+                    <option value="custom">Custom Dimensions</option>
+                    <option value="percentage">Percentage Scale</option>
+                    <option value="preset">Social & Display Presets</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Custom Dimensions -->
+              <div id="mode-custom">
+                <div class="form-row" style="align-items: flex-end;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Width</label>
+                    <div class="input-wrap">
+                      <input type="number" id="input-width" min="1" oninput="onWidthChange()">
+                      <span class="input-suffix">px</span>
+                    </div>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label>Height</label>
+                    <div class="input-wrap">
+                      <input type="number" id="input-height" min="1" oninput="onHeightChange()">
+                      <span class="input-suffix">px</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top: 0.75rem;">
+                  <button type="button" class="aspect-lock active" id="lock-btn" onclick="toggleAspectLock()">
+                    Lock Aspect Ratio
+                  </button>
+                </div>
+              </div>
+
+              <!-- Percentage -->
+              <div id="mode-percentage" style="display: none;">
+                <div class="form-group">
+                  <label id="pct-label">Scale: 75%</label>
+                  <input type="range" id="input-pct" class="slider" min="10" max="200" value="75" oninput="onPercentageChange(this.value)">
+                </div>
+                <div class="quick-presets">
+                  <span class="chip" onclick="setPct(25)">25%</span>
+                  <span class="chip" onclick="setPct(50)">50%</span>
+                  <span class="chip" onclick="setPct(75)">75%</span>
+                  <span class="chip" onclick="setPct(100)">100%</span>
+                  <span class="chip" onclick="setPct(125)">125%</span>
+                  <span class="chip" onclick="setPct(150)">150%</span>
+                </div>
+              </div>
+
+              <!-- Presets -->
+              <div id="mode-preset" style="display: none;">
+                <div class="form-group">
+                  <label>Presets</label>
+                  <div class="input-wrap">
+                    <select id="preset-select" onchange="applyPreset(this.value)">
+                      <option value="">Select preset...</option>
+                      <optgroup label="Social Media">
+                        <option value="1080x1080">Instagram Square (1080 × 1080)</option>
+                        <option value="1080x1350">Instagram Portrait (1080 × 1350)</option>
+                        <option value="1080x566">Instagram Landscape (1080 × 566)</option>
+                        <option value="1200x630">Facebook Post (1200 × 630)</option>
+                        <option value="1280x720">YouTube Thumbnail (1280 × 720)</option>
+                        <option value="1200x627">LinkedIn Post (1200 × 627)</option>
+                      </optgroup>
+                      <optgroup label="Common Displays">
+                        <option value="1280x720">HD (1280 × 720)</option>
+                        <option value="1920x1080">Full HD (1920 × 1080)</option>
+                        <option value="3840x2160">4K UHD (3840 × 2160)</option>
+                      </optgroup>
+                      <optgroup label="Documents">
+                        <option value="600x600">Passport Photo (600 × 600)</option>
+                        <option value="400x514">ID Photo (400 × 514)</option>
+                        <option value="32x32">Favicon Icon (32 × 32)</option>
+                      </optgroup>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Compression & Quality -->
+            <div class="card">
+              <div class="card-title">Compression & Quality</div>
+              
+              <div class="form-group">
+                <label id="quality-label">Image Quality: 85%</label>
+                <input type="range" id="input-quality" class="slider" min="5" max="100" value="85" oninput="updateQualityLabel(this.value)">
+              </div>
+
+              <div class="form-group">
+                <label>Target File Size Limit (Optional)</label>
+                <div class="input-wrap">
+                  <input type="number" id="input-target-size" placeholder="e.g. 200" min="10">
+                  <select id="target-size-unit" style="width: 70px;">
+                    <option value="KB">KB</option>
+                    <option value="MB">MB</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Universal Target Converter -->
+            <div class="card">
+              <div class="card-title">Target Output Format</div>
+              
+              <div class="form-group">
+                <label>Convert To Format</label>
+                <div class="input-wrap">
+                  <select id="output-format">
+                    <option value="image/jpeg">JPG / JPEG (.jpg)</option>
+                    <option value="image/png">PNG (.png)</option>
+                    <option value="image/webp">WebP (.webp)</option>
+                    <option value="image/svg+xml">SVG Vector (.svg)</option>
+                    <option value="image/x-icon">ICO Favicon (.ico)</option>
+                    <option value="image/bmp">BMP (.bmp)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Filename Prefix</label>
+                <div class="input-wrap">
+                  <input type="text" id="output-filename" value="resized">
+                </div>
+              </div>
+            </div>
+
+            <!-- Process Button -->
+            <button class="btn" style="width: 100%; padding: 0.9rem; justify-content: center; font-size: 1.05rem;" onclick="processImage()">
+              Apply & Process Selected Image
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY VIEW -->
+    <section id="view-privacy" class="view-section">
+      <div class="card" style="padding: 2rem;">
+        <h1 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1rem; color: var(--text);">Privacy Architecture Specification</h1>
+        <p style="margin-bottom: 1.25rem; color: var(--text-muted);">ChopMyPic operates with strict zero-knowledge architecture. Your photos remain inside your browser's execution context at all times.</p>
+
+        <h3 style="font-weight: 700; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--text);">How it works:</h3>
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">Image pixels are loaded into standard HTML5 `<canvas>` memory buffers, scaled locally using hardware acceleration, converted directly into binary Blob objects, and handed directly to your web browser for downloading.</p>
+
+        <button class="btn" onclick="switchView('app')" style="margin-top: 1.5rem;">Return to Studio</button>
+      </div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section id="view-about" class="view-section">
+      <div class="card" style="padding: 2rem;">
+        <h1 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1rem; color: var(--text);">About ChopMyPic</h1>
+        <p style="margin-bottom: 1rem; color: var(--text-muted);">ChopMyPic is a lightweight, zero-dependency, professional client-side image editor and format converter designed for speed, security, and convenience.</p>
+
+        <button class="btn" onclick="switchView('app')">Start Processing</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>ChopMyPic &copy; 2026 — Private Client-Side Image Studio.</p>
+  </footer>
+
+  <!-- Cactus Jumps Dinosaur Mini-Game Modal -->
+  <div id="game-modal" class="game-modal-backdrop">
+    <div class="game-modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text);">🌵 Cactus Jump Mini-Game</h3>
+        <button class="btn btn-secondary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;" onclick="closeGameModal()">✕ Close</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem;">
+        You are the <strong>Cactus (🌵)</strong>! Jump over <strong>Dinosaurs (🦖)</strong> and <strong>Pterodactyls (🦅)</strong> using <strong>Spacebar / Up Arrow</strong> or <strong>Tap Screen</strong>!
+      </p>
+
+      <div class="game-canvas-container" onclick="triggerCactusJump()">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="font-weight: 700; font-size: 0.95rem; color: var(--text);">
+          Score: <span id="game-score">0</span> | High Score: <span id="game-highscore">0</span>
+        </div>
+        <button class="btn" id="btn-game-start" onclick="startCactusGame()">Start / Restart Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="error-toast"></div>
+
+  <!-- JavaScript Engine -->
+  <script>
+    // State Variables
+    let loadedFiles = [];
+    let currentFileIndex = 0;
+    let originalImgElement = null;
+    let currentWidth = 0;
+    let currentHeight = 0;
+    let originalAspectRatio = 1;
+    let lockAspect = true;
+    let rotationDeg = 0;
+    let flipH = false;
+    let flipV = false;
+    let processedBlob = null;
+    let processedBatchBlobs = [];
+
+    // Crop Engine State
+    let isCropping = false;
+    let cropBox = { x: 0, y: 0, w: 0, h: 0 };
+    let cropAspectRatio = 'free';
+    let activeHandle = null;
+    let dragStartPointer = { x: 0, y: 0 };
+    let initialCropBox = { x: 0, y: 0, w: 0, h: 0 };
+    let listenersInitialized = false;
+
+    // NAVIGATION
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+      
+      const targetSec = document.getElementById('view-' + viewId);
+      if (targetSec) targetSec.classList.add('active');
+
+      const navBtn = document.getElementById('nav-' + (viewId === 'app' ? 'resize' : viewId));
+      if (navBtn) navBtn.classList.add('active');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => { toast.style.display = 'none'; }, 3000);
+    }
+
+    // DYNAMIC FULL-PAGE THEME CUSTOMIZER ENGINE
+    const themePresets = {
+      slate: { primary: '#0f172a', hover: '#1e293b', soft: '#f1f5f9', accent: '#0f172a', accentHover: '#1e293b', accentSoft: '#e2e8f0', bg: '#f8fafc', header: '#0f172a' },
+      blue: { primary: '#1e3a8a', hover: '#1e40af', soft: '#eff6ff', accent: '#2563eb', accentHover: '#1d4ed8', accentSoft: '#dbeafe', bg: '#f0f9ff', header: '#1e3a8a' },
+      emerald: { primary: '#064e3b', hover: '#047857', soft: '#ecfdf5', accent: '#059669', accentHover: '#047857', accentSoft: '#d1fae5', bg: '#f0fdf4', header: '#064e3b' },
+      purple: { primary: '#4c1d95', hover: '#5b21b6', soft: '#f5f3ff', accent: '#7c3aed', accentHover: '#6d28d9', accentSoft: '#ede9fe', bg: '#faf5ff', header: '#4c1d95' },
+      red: { primary: '#7f1d1d', hover: '#991b1b', soft: '#fef2f2', accent: '#dc2626', accentHover: '#b91c1c', accentSoft: '#fee2e2', bg: '#fff5f5', header: '#7f1d1d' },
+      amber: { primary: '#7c2d12', hover: '#9a3412', soft: '#fff7ed', accent: '#ea580c', accentHover: '#c2410c', accentSoft: '#ffedd5', bg: '#fffbe3', header: '#7c2d12' },
+      teal: { primary: '#134e4a', hover: '#0f766e', soft: '#f0fdfa', accent: '#0891b2', accentHover: '#0e7490', accentSoft: '#cffafe', bg: '#f0fdfa', header: '#134e4a' }
+    };
+
+    function setFullTheme(presetName, swatchEl) {
+      const theme = themePresets[presetName] || themePresets.slate;
+      applyThemeValues(theme);
+
+      if (swatchEl) {
+        document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+        swatchEl.classList.add('active');
+      }
+      document.getElementById('theme-color-picker').value = theme.accent;
+    }
+
+    function applyCustomColorTheme(hexColor) {
+      const darkPrimary = adjustColorBrightness(hexColor, -40);
+      const hoverColor = adjustColorBrightness(hexColor, -15);
+      const softColor = adjustColorBrightness(hexColor, 85);
+      
+      applyThemeValues({
+        primary: darkPrimary,
+        hover: darkPrimary,
+        soft: softColor,
+        accent: hexColor,
+        accentHover: hoverColor,
+        accentSoft: softColor,
+        bg: adjustColorBrightness(hexColor, 92),
+        header: darkPrimary
+      });
+    }
+
+    function applyThemeValues(t) {
+      document.documentElement.style.setProperty('--primary', t.primary);
+      document.documentElement.style.setProperty('--primary-hover', t.hover);
+      document.documentElement.style.setProperty('--primary-soft', t.soft);
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.documentElement.style.setProperty('--accent-hover', t.accentHover);
+      document.documentElement.style.setProperty('--accent-soft', t.accentSoft);
+      document.documentElement.style.setProperty('--bg', t.bg);
+      document.documentElement.style.setProperty('--header-bg', t.header);
+    }
+
+    function adjustColorBrightness(hex, percent) {
+      let num = parseInt(hex.replace('#',''), 16),
+          amt = Math.round(2.55 * percent),
+          R = (num >> 16) + amt,
+          G = (num >> 8 & 0x00FF) + amt,
+          B = (num & 0x0000FF) + amt;
+      return '#' + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
+    }
+
+    // RANDOMIZED CACTUS JUMPS DINOSAUR MINI-GAME ENGINE
+    let gameLoopId = null;
+    let isGameRunning = false;
+    let gameScore = 0;
+    let gameHighScore = 0;
+    let cactusY = 135;
+    let cactusVY = 0;
+    let isJumping = false;
+    let dinoObstacles = [];
+    let gameSpeed = 3.5;
+    let frameCounter = 0;
+    let nextSpawnFrame = 40;
+
+    function openGameModal() {
+      document.getElementById('game-modal').classList.add('active');
+      initGameCanvas();
+      if (!isGameRunning) {
+        startCactusGame();
+      }
+    }
+
+    function closeGameModal() {
+      document.getElementById('game-modal').classList.remove('active');
+      isGameRunning = false;
+      if (gameLoopId) cancelAnimationFrame(gameLoopId);
+    }
+
+    function initGameCanvas() {
+      const gCanvas = document.getElementById('game-canvas');
+      if (gCanvas && gCanvas.parentElement) {
+        gCanvas.width = gCanvas.parentElement.clientWidth || 600;
+        gCanvas.height = 210;
+      }
+    }
+
+    function triggerCactusJump() {
+      if (!isGameRunning) {
+        startCactusGame();
+        return;
+      }
+      if (!isJumping && cactusY >= 135) {
+        cactusVY = -12.5;
+        isJumping = true;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'ArrowUp') && document.getElementById('game-modal').classList.contains('active')) {
+        e.preventDefault();
+        triggerCactusJump();
+      }
+    });
+
+    function startCactusGame() {
+      isGameRunning = true;
+      gameScore = 0;
+      cactusY = 135;
+      cactusVY = 0;
+      isJumping = false;
+      dinoObstacles = [];
+      gameSpeed = 3.5;
+      frameCounter = 0;
+      nextSpawnFrame = 35;
+      
+      if (gameLoopId) cancelAnimationFrame(gameLoopId);
+      runCactusGameLoop();
+    }
+
+    function runCactusGameLoop() {
+      if (!isGameRunning) return;
+
+      const canvas = document.getElementById('game-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      frameCounter++;
+      gameScore += 1;
+      const currentScoreVal = Math.floor(gameScore / 5);
+      document.getElementById('game-score').textContent = currentScoreVal;
+      if (currentScoreVal > gameHighScore) {
+        gameHighScore = currentScoreVal;
+        document.getElementById('game-highscore').textContent = gameHighScore;
+      }
+
+      // Physics - Cactus Jump
+      cactusVY += 0.68;
+      cactusY += cactusVY;
+      if (cactusY >= 135) {
+        cactusY = 135;
+        cactusVY = 0;
+        isJumping = false;
+      }
+
+      // Dynamic Speed Ramp-up
+      if (currentScoreVal < 30) {
+        gameSpeed = 3.5;
+      } else if (currentScoreVal < 150) {
+        gameSpeed = 3.5 + ((currentScoreVal - 30) / 120) * 2.8;
+      } else {
+        gameSpeed = 6.3 + Math.min(3.2, (currentScoreVal - 150) / 220);
+      }
+
+      // Draw Ground
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 168);
+      ctx.lineTo(canvas.width, 168);
+      ctx.stroke();
+
+      // Draw Player: CACTUS (🌵)
+      ctx.font = '30px sans-serif';
+      ctx.fillText('🌵', 40, cactusY + 26);
+
+      // RANDOMIZED OBSTACLE GENERATION ENGINE
+      if (frameCounter >= nextSpawnFrame) {
+        const randType = Math.random();
+        
+        if (randType < 0.50) {
+          // Single Ground Dinosaur (50% chance)
+          dinoObstacles.push({
+            x: canvas.width,
+            y: 140,
+            w: 22,
+            h: 26,
+            icon: '🦖'
+          });
+        } else if (randType < 0.80) {
+          // Double Ground Dinosaurs (30% chance)
+          const gap = 30 + Math.floor(Math.random() * 12);
+          dinoObstacles.push({
+            x: canvas.width,
+            y: 140,
+            w: 22,
+            h: 26,
+            icon: '🦖'
+          });
+          dinoObstacles.push({
+            x: canvas.width + gap,
+            y: 140,
+            w: 22,
+            h: 26,
+            icon: '🦖'
+          });
+        } else {
+          // Flying Pterodactyl Obstacle (20% chance)
+          const isHighFlyer = Math.random() > 0.5;
+          dinoObstacles.push({
+            x: canvas.width,
+            y: isHighFlyer ? 100 : 130,
+            w: 24,
+            h: 22,
+            icon: '🦅'
+          });
+        }
+
+        // Randomized next spawn frame interval (based on current game speed)
+        const randomGapBonus = Math.floor(Math.random() * 35);
+        const speedScaleFactor = 5 / gameSpeed;
+        const baseInterval = Math.floor((60 + randomGapBonus) * speedScaleFactor);
+        nextSpawnFrame = frameCounter + Math.max(50, baseInterval);
+      }
+
+      // Update & Draw Obstacles
+      for (let i = dinoObstacles.length - 1; i >= 0; i--) {
+        let obs = dinoObstacles[i];
+        obs.x -= gameSpeed;
+
+        ctx.font = '28px sans-serif';
+        ctx.fillText(obs.icon, obs.x, obs.y + 24);
+
+        // Collision Check Box
+        let cactusBox = { x: 45, y: cactusY, w: 20, h: 26 };
+        let obsBox = { x: obs.x, y: obs.y, w: obs.w, h: obs.h };
+
+        if (
+          cactusBox.x < obsBox.x + obsBox.w &&
+          cactusBox.x + cactusBox.w > obsBox.x &&
+          cactusBox.y < obsBox.y + obsBox.h &&
+          cactusBox.y + cactusBox.h > obsBox.y
+        ) {
+          isGameRunning = false;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('GAME OVER!', canvas.width / 2, 95);
+          ctx.font = '14px system-ui';
+          ctx.fillText('Tap or press Spacebar to try jumping again!', canvas.width / 2, 125);
+          ctx.textAlign = 'left';
+          return;
+        }
+
+        if (obs.x < -35) dinoObstacles.splice(i, 1);
+      }
+
+      gameLoopId = requestAnimationFrame(runCactusGameLoop);
+    }
+
+    // FILE PROCESSING & BATCH SELECTION
+    function handleFileSelect(e) {
+      const files = Array.from(e.target.files || e.dataTransfer.files);
+      if (!files.length) return;
+
+      if (loadedFiles.length + files.length > 10) {
+        showToast('Batch limit exceeded! Maximum 10 images allowed per batch set.');
+      }
+
+      const availableSlots = 10 - loadedFiles.length;
+      const filesToAdd = files.slice(0, availableSlots);
+
+      loadedFiles = loadedFiles.concat(filesToAdd);
+      currentFileIndex = loadedFiles.length - filesToAdd.length;
+
+      document.getElementById('upload-section').style.display = 'none';
+      document.getElementById('studio-section').style.display = 'block';
+
+      renderBatchList();
+      loadSingleImage(currentFileIndex);
+    }
+
+    function triggerAddMoreImages() {
+      if (loadedFiles.length >= 10) {
+        showToast('Batch limit reached! (Max 10 images)');
+        return;
+      }
+      document.getElementById('file-input').click();
+    }
+
+    function startNewBatchSet() {
+      resetStudio();
+      showToast('New batch set initialized.');
+    }
+
+    function renderBatchList() {
+      const container = document.getElementById('batch-list');
+      container.innerHTML = '';
+      document.getElementById('batch-count-label').textContent = `${loadedFiles.length} / 10 Images`;
+
+      loadedFiles.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = `batch-item ${idx === currentFileIndex ? 'active-item' : ''}`;
+        item.onclick = () => loadSingleImage(idx);
+        item.innerHTML = `
+          <div class="batch-info">
+            <span style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${file.name}</span>
+          </div>
+          <span style="color: var(--text-muted); font-size: 0.75rem;">${formatBytes(file.size)}</span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function loadSingleImage(index) {
+      if (index < 0 || index >= loadedFiles.length) return;
+      currentFileIndex = index;
+      renderBatchList();
+
+      const file = loadedFiles[index];
+      document.getElementById('preview-filename').textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          originalImgElement = img;
+          currentWidth = img.width || 800;
+          currentHeight = img.height || 600;
+          originalAspectRatio = currentWidth / currentHeight;
+          rotationDeg = 0;
+          flipH = false;
+          flipV = false;
+
+          document.getElementById('original-info').textContent = `(${currentWidth} × ${currentHeight} px, ${formatBytes(file.size)})`;
+          document.getElementById('input-width').value = currentWidth;
+          document.getElementById('input-height').value = currentHeight;
+          document.getElementById('result-card').style.display = 'none';
+
+          renderCanvasPreview();
+        };
+        img.src = e.target.result;
+      };
+      
+      if (file.type === 'image/svg+xml' || file.name.endsWith('.svg')) {
+        reader.readAsDataURL(file);
+      } else {
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // CANVAS PREVIEW ENGINE
+    function renderCanvasPreview() {
+      if (!originalImgElement) return;
+
+      const canvas = document.getElementById('main-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const isRotated90 = (Math.abs(rotationDeg) / 90) % 2 === 1;
+      const renderW = isRotated90 ? currentHeight : currentWidth;
+      const renderH = isRotated90 ? currentWidth : currentHeight;
+
+      canvas.width = renderW;
+      canvas.height = renderH;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rotationDeg * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+
+      ctx.drawImage(originalImgElement, -currentWidth / 2, -currentHeight / 2, currentWidth, currentHeight);
+      ctx.restore();
+
+      if (isCropping) {
+        renderCropOverlay(ctx, canvas.width, canvas.height);
+      }
+    }
+
+    function renderCropOverlay(ctx, cWidth, cHeight) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      ctx.fillRect(0, 0, cWidth, cHeight);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+      ctx.clip();
+      
+      ctx.translate(cWidth / 2, cHeight / 2);
+      ctx.rotate((rotationDeg * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+      ctx.drawImage(originalImgElement, -currentWidth / 2, -currentHeight / 2, currentWidth, currentHeight);
+      ctx.restore();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+
+      const handles = [
+        { x: cropBox.x, y: cropBox.y },
+        { x: cropBox.x + cropBox.w, y: cropBox.y },
+        { x: cropBox.x, y: cropBox.y + cropBox.h },
+        { x: cropBox.x + cropBox.w, y: cropBox.y + cropBox.h }
+      ];
+
+      handles.forEach(h => {
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(h.x, h.y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    }
+
+    // CROP ENGINE CONTROLS
+    function toggleCropMode() {
+      isCropping = !isCropping;
+      const cropBtn = document.getElementById('btn-crop-toggle');
+      const cropControls = document.getElementById('crop-controls');
+
+      if (isCropping) {
+        cropBtn.style.background = 'var(--primary)';
+        cropBtn.style.color = '#ffffff';
+        cropControls.style.display = 'block';
+
+        const canvas = document.getElementById('main-canvas');
+        const defaultW = Math.round(canvas.width * 0.8);
+        const defaultH = Math.round(canvas.height * 0.8);
+        cropBox = {
+          x: Math.round((canvas.width - defaultW) / 2),
+          y: Math.round((canvas.height - defaultH) / 2),
+          w: defaultW,
+          h: defaultH
+        };
+
+        if (!listenersInitialized) {
+          initCropListeners();
+          listenersInitialized = true;
+        }
+      } else {
+        cancelCrop();
+      }
+
+      renderCanvasPreview();
+    }
+
+    function setCropAspectRatio(ratio) {
+      cropAspectRatio = ratio;
+      document.querySelectorAll('#crop-controls .chip').forEach(c => c.classList.remove('active'));
+      if (ratio === 'free') {
+        document.getElementById('crop-ratio-free').classList.add('active');
+      } else {
+        const idMap = { 1: '1-1', [4/3]: '4-3', [16/9]: '16-9', [9/16]: '9-16' };
+        if (idMap[ratio]) document.getElementById('crop-ratio-' + idMap[ratio]).classList.add('active');
+        
+        const canvas = document.getElementById('main-canvas');
+        let newW = cropBox.w;
+        let newH = Math.round(newW / ratio);
+        if (newH > canvas.height) {
+          newH = canvas.height * 0.8;
+          newW = Math.round(newH * ratio);
+        }
+        cropBox.w = newW;
+        cropBox.h = newH;
+        cropBox.x = Math.max(0, Math.min(canvas.width - newW, cropBox.x));
+        cropBox.y = Math.max(0, Math.min(canvas.height - newH, cropBox.y));
+        renderCanvasPreview();
+      }
+    }
+
+    function initCropListeners() {
+      const canvas = document.getElementById('main-canvas');
+      canvas.addEventListener('pointerdown', handlePointerDown);
+      window.addEventListener('pointermove', handlePointerMove);
+      window.addEventListener('pointerup', handlePointerUp);
+    }
+
+    function getCanvasPointerPos(e) {
+      const canvas = document.getElementById('main-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+    }
+
+    function handlePointerDown(e) {
+      if (!isCropping) return;
+      const pos = getCanvasPointerPos(e);
+      const handleHitRadius = 18;
+
+      if (Math.hypot(pos.x - cropBox.x, pos.y - cropBox.y) <= handleHitRadius) activeHandle = 'nw';
+      else if (Math.hypot(pos.x - (cropBox.x + cropBox.w), pos.y - cropBox.y) <= handleHitRadius) activeHandle = 'ne';
+      else if (Math.hypot(pos.x - cropBox.x, pos.y - (cropBox.y + cropBox.h)) <= handleHitRadius) activeHandle = 'sw';
+      else if (Math.hypot(pos.x - (cropBox.x + cropBox.w), pos.y - (cropBox.y + cropBox.h)) <= handleHitRadius) activeHandle = 'se';
+      else if (pos.x >= cropBox.x && pos.x <= cropBox.x + cropBox.w && pos.y >= cropBox.y && pos.y <= cropBox.y + cropBox.h) {
+        activeHandle = 'move';
+      } else {
+        activeHandle = null;
+        return;
+      }
+      dragStartPointer = pos;
+      initialCropBox = { ...cropBox };
+      e.preventDefault();
+    }
+
+    function handlePointerMove(e) {
+      if (!isCropping || !activeHandle) return;
+      const pos = getCanvasPointerPos(e);
+      const dx = pos.x - dragStartPointer.x;
+      const dy = pos.y - dragStartPointer.y;
+      const canvas = document.getElementById('main-canvas');
+      const minSize = 40;
+
+      if (activeHandle === 'move') {
+        cropBox.x = Math.max(0, Math.min(canvas.width - initialCropBox.w, initialCropBox.x + dx));
+        cropBox.y = Math.max(0, Math.min(canvas.height - initialCropBox.h, initialCropBox.y + dy));
+      } else if (activeHandle === 'se') {
+        let nw = Math.max(minSize, Math.min(canvas.width - initialCropBox.x, initialCropBox.w + dx));
+        let nh = Math.max(minSize, Math.min(canvas.height - initialCropBox.y, initialCropBox.h + dy));
+        if (cropAspectRatio !== 'free') nh = Math.round(nw / cropAspectRatio);
+        cropBox.w = nw;
+        cropBox.h = nh;
+      }
+      renderCanvasPreview();
+    }
+
+    function handlePointerUp() { activeHandle = null; }
+
+    function applyCrop() {
+      if (!isCropping || cropBox.w <= 0 || cropBox.h <= 0) return;
+      const currentCanvas = document.getElementById('main-canvas');
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = cropBox.w;
+      tempCanvas.height = cropBox.h;
+      const tempCtx = tempCanvas.getContext('2d');
+
+      tempCtx.drawImage(currentCanvas, cropBox.x, cropBox.y, cropBox.w, cropBox.h, 0, 0, cropBox.w, cropBox.h);
+
+      const croppedImage = new Image();
+      croppedImage.onload = function() {
+        originalImgElement = croppedImage;
+        currentWidth = cropBox.w;
+        currentHeight = cropBox.h;
+        originalAspectRatio = currentWidth / currentHeight;
+        rotationDeg = 0; flipH = false; flipV = false;
+        document.getElementById('input-width').value = currentWidth;
+        document.getElementById('input-height').value = currentHeight;
+        cancelCrop();
+        showToast('Crop applied successfully!');
+      };
+      croppedImage.src = tempCanvas.toDataURL('image/png');
+    }
+
+    function cancelCrop() {
+      isCropping = false;
+      const cropBtn = document.getElementById('btn-crop-toggle');
+      cropBtn.style.background = '';
+      cropBtn.style.color = '';
+      document.getElementById('crop-controls').style.display = 'none';
+      renderCanvasPreview();
+    }
+
+    // RESIZING HANDLERS
+    function toggleAspectLock() {
+      lockAspect = !lockAspect;
+      const btn = document.getElementById('lock-btn');
+      btn.classList.toggle('active', lockAspect);
+      btn.innerHTML = lockAspect ? 'Lock Aspect Ratio' : 'Unlocked Aspect Ratio';
+    }
+
+    function onWidthChange() {
+      const val = parseInt(document.getElementById('input-width').value) || 0;
+      currentWidth = val;
+      if (lockAspect && originalAspectRatio) {
+        currentHeight = Math.round(val / originalAspectRatio);
+        document.getElementById('input-height').value = currentHeight;
+      }
+      renderCanvasPreview();
+    }
+
+    function onHeightChange() {
+      const val = parseInt(document.getElementById('input-height').value) || 0;
+      currentHeight = val;
+      if (lockAspect && originalAspectRatio) {
+        currentWidth = Math.round(val * originalAspectRatio);
+        document.getElementById('input-width').value = currentWidth;
+      }
+      renderCanvasPreview();
+    }
+
+    function handleModeChange() {
+      const mode = document.getElementById('resize-mode').value;
+      document.getElementById('mode-custom').style.display = mode === 'custom' ? 'block' : 'none';
+      document.getElementById('mode-percentage').style.display = mode === 'percentage' ? 'block' : 'none';
+      document.getElementById('mode-preset').style.display = mode === 'preset' ? 'block' : 'none';
+    }
+
+    function onPercentageChange(val) {
+      document.getElementById('pct-label').textContent = `Scale: ${val}%`;
+      const scale = parseFloat(val) / 100;
+      currentWidth = Math.round((originalImgElement.width || 800) * scale);
+      currentHeight = Math.round((originalImgElement.height || 600) * scale);
+      document.getElementById('input-width').value = currentWidth;
+      document.getElementById('input-height').value = currentHeight;
+      renderCanvasPreview();
+    }
+
+    function setPct(val) {
+      document.getElementById('input-pct').value = val;
+      onPercentageChange(val);
+    }
+
+    function applyPreset(val) {
+      if (!val) return;
+      const parts = val.split('x');
+      currentWidth = parseInt(parts[0]);
+      currentHeight = parseInt(parts[1]);
+      document.getElementById('input-width').value = currentWidth;
+      document.getElementById('input-height').value = currentHeight;
+      renderCanvasPreview();
+    }
+
+    function rotateCanvas(deg) { rotationDeg = (rotationDeg + deg) % 360; renderCanvasPreview(); }
+    function flipCanvas(dir) { if (dir === 'h') flipH = !flipH; if (dir === 'v') flipV = !flipV; renderCanvasPreview(); }
+    function updateQualityLabel(val) { document.getElementById('quality-label').textContent = `Image Quality: ${val}%`; }
+
+    // UNIVERSAL CONVERSION & PROCESSING ENGINE
+    async function processImage() {
+      if (!loadedFiles[currentFileIndex]) return;
+
+      const format = document.getElementById('output-format').value;
+      const initialQuality = parseFloat(document.getElementById('input-quality').value) / 100;
+      const targetSizeInput = parseFloat(document.getElementById('input-target-size').value);
+      const targetSizeUnit = document.getElementById('target-size-unit').value;
+      const canvas = document.getElementById('main-canvas');
+      
+      let finalBlob = null;
+
+      // Handle SVG output generation specially
+      if (format === 'image/svg+xml') {
+        const pngDataUrl = canvas.toDataURL('image/png');
+        const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${pngDataUrl}" width="${canvas.width}" height="${canvas.height}"/></svg>`;
+        finalBlob = new Blob([svgString], { type: 'image/svg+xml' });
+      } else if (targetSizeInput && !isNaN(targetSizeInput)) {
+        const targetSizeBytes = targetSizeInput * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024);
+        finalBlob = await optimizeToTargetSize(canvas, format, targetSizeBytes, initialQuality);
+      } else {
+        finalBlob = await canvasToBlobAsync(canvas, format, initialQuality);
+      }
+
+      processedBlob = finalBlob;
+      displayResults(finalBlob);
+    }
+
+    async function processAllBatchImages() {
+      if (loadedFiles.length === 0) return;
+      showToast(`Processing ${loadedFiles.length} images... Open 🌵 Cactus Jump to play!`);
+      
+      setTimeout(() => { if (!isGameRunning) openGameModal(); }, 600);
+
+      processedBatchBlobs = [];
+
+      const format = document.getElementById('output-format').value;
+      const quality = parseFloat(document.getElementById('input-quality').value) / 100;
+      const prefix = document.getElementById('output-filename').value.trim() || 'resized';
+
+      for (let i = 0; i < loadedFiles.length; i++) {
+        const file = loadedFiles[i];
+        const img = await loadImageAsync(file);
+        
+        const canvas = document.createElement('canvas');
+        canvas.width = currentWidth || img.width || 800;
+        canvas.height = currentHeight || img.height || 600;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        let blob = null;
+        if (format === 'image/svg+xml') {
+          const pngDataUrl = canvas.toDataURL('image/png');
+          const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}"><image href="${pngDataUrl}" width="${canvas.width}" height="${canvas.height}"/></svg>`;
+          blob = new Blob([svgString], { type: 'image/svg+xml' });
+        } else {
+          blob = await canvasToBlobAsync(canvas, format, quality);
+        }
+
+        processedBatchBlobs.push({
+          blob: blob,
+          name: `${prefix}-${i+1}-${file.name.substring(0, file.name.lastIndexOf('.')) || file.name}`
+        });
+      }
+
+      showToast(`All ${loadedFiles.length} images converted & processed!`);
+      document.getElementById('result-card').style.display = 'block';
+      document.getElementById('stat-savings').textContent = `Batch processing complete for ${loadedFiles.length} files!`;
+    }
+
+    function loadImageAsync(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function canvasToBlobAsync(canvas, format, quality) {
+      return new Promise((resolve) => {
+        // Fallback for ICO / BMP if toBlob not natively supported by browser
+        const exportFormat = (format === 'image/x-icon' || format === 'image/bmp') ? 'image/png' : format;
+        canvas.toBlob((blob) => resolve(blob), exportFormat, quality);
+      });
+    }
+
+    async function optimizeToTargetSize(canvas, format, targetBytes, startingQuality) {
+      let minQuality = 0.1, maxQuality = startingQuality, bestBlob = null;
+      for (let i = 0; i < 6; i++) {
+        let midQuality = (minQuality + maxQuality) / 2;
+        let blob = await canvasToBlobAsync(canvas, format, midQuality);
+        if (blob.size <= targetBytes) { bestBlob = blob; minQuality = midQuality; } else { maxQuality = midQuality; }
+      }
+      return bestBlob || await canvasToBlobAsync(canvas, format, 0.5);
+    }
+
+    function displayResults(blob) {
+      const origFile = loadedFiles[currentFileIndex];
+      const resultCard = document.getElementById('result-card');
+
+      document.getElementById('stat-orig-dim').textContent = `${originalImgElement.width || currentWidth} × ${originalImgElement.height || currentHeight} px`;
+      document.getElementById('stat-orig-size').textContent = formatBytes(origFile.size);
+
+      document.getElementById('stat-new-dim').textContent = `${currentWidth} × ${currentHeight} px`;
+      document.getElementById('stat-new-size').textContent = formatBytes(blob.size);
+
+      const diff = origFile.size - blob.size;
+      const pct = Math.round((diff / origFile.size) * 100);
+
+      document.getElementById('stat-savings').textContent = pct > 0 ? `File size reduced by ${pct}%` : `File size: ${formatBytes(blob.size)}`;
+
+      resultCard.style.display = 'block';
+      resultCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadProcessedImage() {
+      if (!processedBlob) return;
+      const format = document.getElementById('output-format').value;
+      const extMap = {
+        'image/jpeg': '.jpg',
+        'image/png': '.png',
+        'image/webp': '.webp',
+        'image/svg+xml': '.svg',
+        'image/x-icon': '.ico',
+        'image/bmp': '.bmp'
+      };
+      const ext = extMap[format] || '.png';
+      const customName = document.getElementById('output-filename').value.trim() || 'resized';
+
+      const url = URL.createObjectURL(processedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = customName + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadAllProcessedBatch() {
+      if (processedBatchBlobs.length === 0) {
+        processAllBatchImages().then(() => downloadBatchBlobs());
+      } else {
+        downloadBatchBlobs();
+      }
+    }
+
+    function downloadBatchBlobs() {
+      const format = document.getElementById('output-format').value;
+      const extMap = {
+        'image/jpeg': '.jpg',
+        'image/png': '.png',
+        'image/webp': '.webp',
+        'image/svg+xml': '.svg',
+        'image/x-icon': '.ico',
+        'image/bmp': '.bmp'
+      };
+      const ext = extMap[format] || '.png';
+
+      processedBatchBlobs.forEach((item, index) => {
+        setTimeout(() => {
+          const url = URL.createObjectURL(item.blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = item.name + ext;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }, index * 300);
+      });
+    }
+
+    function removeCurrentImage() {
+      loadedFiles.splice(currentFileIndex, 1);
+      if (loadedFiles.length > 0) {
+        currentFileIndex = Math.max(0, currentFileIndex - 1);
+        loadSingleImage(currentFileIndex);
+      } else {
+        resetStudio();
+      }
+    }
+
+    function resetStudio() {
+      loadedFiles = [];
+      processedBatchBlobs = [];
+      currentFileIndex = 0;
+      processedBlob = null;
+      document.getElementById('studio-section').style.display = 'none';
+      document.getElementById('upload-section').style.display = 'block';
+      document.getElementById('file-input').value = '';
+    }
+
+    function formatBytes(bytes, decimals = 2) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const dm = decimals < 0 ? 0 : decimals;
+      const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+    }
+  </script>
+</body>
+</html>
